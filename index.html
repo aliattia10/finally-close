@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/finally-close/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Finally Close — Ali & Ella</title>
+    <script type="module" crossorigin src="/finally-close/assets/index-BwNIe-H6.js"></script>
+    <link rel="stylesheet" crossorigin href="/finally-close/assets/index-BDR8xN5Y.css">
+  </head>
+  <body>
+    <div id="game-root">
+      <canvas id="c"></canvas>
+
+      <div id="hud" class="hidden">
+        <div id="chapter"></div>
+        <div id="objective"></div>
+        <div id="party">
+          <button type="button" id="btn-ali" class="char active">Ali</button>
+          <button type="button" id="btn-ella" class="char">Ella</button>
+        </div>
+        <div id="net-status"></div>
+        <div id="hint">Drag to look · WASD / stick move · Tab switch</div>
+      </div>
+
+      <div id="touch" class="hidden">
+        <div id="stick" aria-label="Move"><div id="knob"></div></div>
+        <button type="button" id="btn-switch">Switch</button>
+      </div>
+
+      <div id="title" class="panel">
+        <p class="eyebrow">A desert cozy quest</p>
+        <h1>Finally Close</h1>
+        <p class="sub">For Ali &amp; Ella — after three months apart</p>
+
+        <div class="lobby">
+          <button type="button" id="btn-solo">Play solo</button>
+          <button type="button" id="btn-host">Host for Ella</button>
+          <div class="join-row">
+            <input id="room-input" maxlength="8" placeholder="Room code" autocomplete="off" />
+            <button type="button" id="btn-join">Join</button>
+          </div>
+          <p id="share-line" class="tiny hidden"></p>
+        </div>
+        <p class="tiny">Phone: open the share link · Drag background to look around</p>
+      </div>
+
+      <div id="end" class="panel hidden">
+        <p class="eyebrow">Quest complete</p>
+        <h1>Finally Close</h1>
+        <p id="dedication" class="dedication"></p>
+        <button type="button" id="btn-again">Play again</button>
+      </div>
+    </div>
+  </body>
+</html>
