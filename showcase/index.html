@@ -1,260 +1,133 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en-us">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-    <title>Finally Close — Cinematic Showcase</title>
-    <style>
-      :root {
-        color-scheme: dark;
-        --cream: #fff6f0;
-        --accent: #f0d24a;
-        --ink: #1a1228;
-      }
-      * { box-sizing: border-box; margin: 0; }
-      html, body { height: 100%; overflow: hidden; background: #1a1228; font-family: system-ui, sans-serif; }
-      canvas { display: block; width: 100%; height: 100%; touch-action: none; }
-      #ui {
-        position: fixed; inset: 0; pointer-events: none;
-        display: flex; flex-direction: column; justify-content: space-between;
-        padding: 1.25rem 1.4rem 1.5rem;
-      }
-      .top h1 {
-        font-size: clamp(1.6rem, 5vw, 2.4rem);
-        color: var(--cream);
-        letter-spacing: 0.04em;
-        text-shadow: 0 4px 24px rgba(0,0,0,0.45);
-      }
-      .top p { color: rgba(255,246,240,0.78); margin-top: 0.35rem; max-width: 28rem; line-height: 1.45; }
-      .bar {
-        display: flex; flex-wrap: wrap; gap: 0.65rem; pointer-events: auto;
-      }
-      a, button {
-        border: none; border-radius: 999px; padding: 0.7rem 1.2rem;
-        font-weight: 700; cursor: pointer; text-decoration: none;
-        min-height: 44px; display: inline-flex; align-items: center;
-      }
-      .primary { background: var(--accent); color: var(--ink); }
-      .ghost {
-        background: rgba(40,28,58,0.55); color: var(--cream);
-        border: 1px solid rgba(255,182,210,0.45);
-      }
-      #status {
-        position: fixed; bottom: 5.5rem; left: 1.4rem; right: 1.4rem;
-        color: rgba(255,246,240,0.65); font-size: 0.8rem; pointer-events: none;
-      }
-    </style>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+    <title>Unity Web Player | FinallyCloseShowcase</title>
+    <link rel="shortcut icon" href="TemplateData/favicon.ico">
+    <link rel="stylesheet" href="TemplateData/style.css">
   </head>
   <body>
-    <canvas id="c"></canvas>
-    <div id="ui">
-      <div class="top">
-        <h1>Finally Close</h1>
-        <p>Cinematic desert pass — richer lighting for desktop. Phone co-op gift stays on the light game.</p>
+    <div id="unity-container" class="unity-desktop">
+      <canvas id="unity-canvas" width=960 height=600 tabindex="-1"></canvas>
+      <div id="unity-loading-bar">
+        <div id="unity-logo"></div>
+        <div id="unity-progress-bar-empty">
+          <div id="unity-progress-bar-full"></div>
+        </div>
       </div>
-      <div class="bar">
-        <a class="primary" href="../">Play gift (co-op)</a>
-        <button type="button" class="ghost" id="btn-orbit">Pause orbit</button>
+      <div id="unity-warning"> </div>
+      <div id="unity-footer">
+        <div id="unity-logo-title-footer"></div>
+        <div id="unity-fullscreen-button"></div>
+        <div id="unity-build-title">FinallyCloseShowcase</div>
       </div>
     </div>
-    <p id="status">Loading showcase…</p>
-    <script type="importmap">
-      {
-        "imports": {
-          "three": "https://unpkg.com/three@0.187.0/build/three.module.js",
-          "three/addons/": "https://unpkg.com/three@0.187.0/examples/jsm/"
+    <script>
+      var canvas = document.querySelector("#unity-canvas");
+
+      // Shows a temporary message banner/ribbon for a few seconds, or
+      // a permanent error message on top of the canvas if type=='error'.
+      // If type=='warning', a yellow highlight color is used.
+      // Modify or remove this function to customize the visually presented
+      // way that non-critical warnings and error messages are presented to the
+      // user.
+      function unityShowBanner(msg, type) {
+        var warningBanner = document.querySelector("#unity-warning");
+        function updateBannerVisibility() {
+          warningBanner.style.display = warningBanner.children.length ? 'block' : 'none';
         }
-      }
-    </script>
-    <script type="module">
-      import * as THREE from 'three'
-      import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
-      import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
-      import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
-
-      const status = document.querySelector('#status')
-      const canvas = document.querySelector('#c')
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
-      renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
-      renderer.shadowMap.enabled = true
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap
-      renderer.toneMapping = THREE.ACESFilmicToneMapping
-      renderer.toneMappingExposure = 1.2
-      renderer.outputColorSpace = THREE.SRGBColorSpace
-
-      const scene = new THREE.Scene()
-      const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 200)
-      camera.position.set(10, 5.5, 14)
-
-      const tex = new THREE.TextureLoader()
-      const sand = tex.load('../textures/sand.png')
-      sand.wrapS = sand.wrapT = THREE.RepeatWrapping
-      sand.repeat.set(8, 8)
-      sand.colorSpace = THREE.SRGBColorSpace
-      const sky = tex.load('../textures/sky.png')
-      sky.colorSpace = THREE.SRGBColorSpace
-      const crystalMap = tex.load('../textures/crystal-glow.png')
-      crystalMap.colorSpace = THREE.SRGBColorSpace
-      scene.background = sky
-      scene.fog = new THREE.Fog(0x8aa8d8, 22, 90)
-
-      scene.add(new THREE.HemisphereLight(0xffd6f0, 0x4a3068, 0.7))
-      const sun = new THREE.DirectionalLight(0xffe4c0, 1.35)
-      sun.position.set(18, 28, 10)
-      sun.castShadow = true
-      sun.shadow.mapSize.set(2048, 2048)
-      sun.shadow.camera.near = 1
-      sun.shadow.camera.far = 80
-      sun.shadow.camera.left = -30
-      sun.shadow.camera.right = 30
-      sun.shadow.camera.top = 30
-      sun.shadow.camera.bottom = -30
-      scene.add(sun)
-      scene.add(new THREE.DirectionalLight(0xa090ff, 0.55).translateX(-14).translateY(12).translateZ(-10))
-
-      const soft = (c, o = {}) => new THREE.MeshStandardMaterial({
-        color: c, roughness: o.r ?? 0.85, metalness: o.m ?? 0.04,
-        emissive: o.e ?? 0, emissiveIntensity: o.ei ?? 0, map: o.map,
-      })
-
-      const ground = new THREE.Mesh(new THREE.CircleGeometry(48, 96), soft(0xe8c896, { map: sand }))
-      ground.rotation.x = -Math.PI / 2
-      ground.receiveShadow = true
-      scene.add(ground)
-
-      for (const [x, z, layers] of [
-        [-22, -18, [[10, 2.6, 0xb8895c], [7, 1.8, 0xc9a078], [4.5, 1.2, 0xd8b890]]],
-        [20, -16, [[11, 3.0, 0xa87850], [8, 2.0, 0xc09870], [5, 1.2, 0xe0c0a0]]],
-        [-8, -26, [[12, 2.0, 0xb89068], [8, 1.5, 0xd0a880]]],
-      ]) {
-        let y = 0
-        for (const [w, h, c] of layers) {
-          const m = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.42, w * 0.5, h, 10), soft(c))
-          m.position.set(x, y + h / 2, z)
-          m.castShadow = true
-          m.receiveShadow = true
-          scene.add(m)
-          y += h * 0.92
+        var div = document.createElement('div');
+        div.innerHTML = msg;
+        warningBanner.appendChild(div);
+        if (type == 'error') div.style = 'background: red; padding: 10px;';
+        else {
+          if (type == 'warning') div.style = 'background: yellow; padding: 10px;';
+          setTimeout(function() {
+            warningBanner.removeChild(div);
+            updateBannerVisibility();
+          }, 5000);
         }
+        updateBannerVisibility();
       }
 
-      const rv = new THREE.Group()
-      const body = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.5, 2.6), soft(0xf2ebe0))
-      body.position.y = 1.5
-      body.castShadow = true
-      rv.add(body)
-      const stripe = new THREE.Mesh(new THREE.BoxGeometry(5.15, 0.32, 2.68), soft(0xf0d24a, { e: 0xaa8800, ei: 0.2 }))
-      stripe.position.set(0, 1.55, 0)
-      rv.add(stripe)
-      const winMat = soft(0x7ad8ff, { e: 0x3a90c8, ei: 0.85, r: 0.3 })
-      for (const z of [-0.7, 0.7]) {
-        const w = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.6, 0.08), winMat)
-        w.position.set(-0.5, 1.85, z > 0 ? 1.32 : -1.32)
-        rv.add(w)
-      }
-      rv.position.set(-3, 0, -5)
-      rv.rotation.y = 0.45
-      scene.add(rv)
-      scene.add(new THREE.PointLight(0xffc8a0, 1.1, 14).translateX(-5.2).translateY(2.4).translateZ(-4.2))
+      var buildUrl = "Build";
+      var loaderUrl = buildUrl + "/showcase.loader.js";
+      var config = {
+        arguments: [],
+        dataUrl: buildUrl + "/showcase.data.br",
+        frameworkUrl: buildUrl + "/showcase.framework.js.br",
+        codeUrl: buildUrl + "/showcase.wasm.br",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "DefaultCompany",
+        productName: "FinallyCloseShowcase",
+        productVersion: "0.1.0",
+        showBanner: unityShowBanner,
+        // errorHandler: function(err, url, line) {
+        //    alert("error " + err + " occurred at line " + line);
+        //    // Return 'true' if you handled this error and don't want Unity
+        //    // to process it further, 'false' otherwise.
+        //    return true;
+        // },
+      };
 
-      const crystals = []
-      for (const [x, z] of [[8, -3], [-7, -10], [12, 9]]) {
-        const mat = soft(0x6ad8ff, { e: 0x2a90c8, ei: 0.9, r: 0.18, map: crystalMap })
-        mat.emissiveMap = crystalMap
-        const mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), mat)
-        mesh.position.set(x, 0.85, z)
-        mesh.castShadow = true
-        scene.add(mesh)
-        scene.add(new THREE.PointLight(0x5ec8ff, 0.7, 8).translateX(x).translateY(1.2).translateZ(z))
-        crystals.push(mesh)
-      }
+      // By default, Unity keeps WebGL canvas render target size matched with
+      // the DOM size of the canvas element (scaled by window.devicePixelRatio)
+      // Set this to false if you want to decouple this synchronization from
+      // happening inside the engine, and you would instead like to size up
+      // the canvas DOM size and WebGL render target sizes yourself.
+      // config.matchWebGLToCanvasSize = false;
 
-      const lantern = new THREE.Mesh(
-        new THREE.SphereGeometry(0.35, 16, 16),
-        soft(0xffc45c, { e: 0xff8833, ei: 1.2 }),
-      )
-      lantern.position.set(5.5, 2.1, 3)
-      scene.add(lantern)
-      const lampL = new THREE.PointLight(0xffb45a, 2.4, 18)
-      lampL.position.copy(lantern.position)
-      scene.add(lampL)
+      // If you would like all file writes inside Unity Application.persistentDataPath
+      // directory to automatically persist so that the contents are remembered when
+      // the user revisits the site the next time, uncomment the following line:
+      // config.autoSyncPersistentDataPath = true;
+      // This autosyncing is currently not the default behavior to avoid regressing
+      // existing user projects that might rely on the earlier manual
+      // JS_FileSystem_Sync() behavior, but in future Unity version, this will be
+      // expected to change.
 
-      const sparkGeo = new THREE.BufferGeometry()
-      const n = 140
-      const pos = new Float32Array(n * 3)
-      for (let i = 0; i < n; i++) {
-        pos[i * 3] = (Math.random() - 0.5) * 50
-        pos[i * 3 + 1] = 0.5 + Math.random() * 10
-        pos[i * 3 + 2] = (Math.random() - 0.5) * 50
-      }
-      sparkGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3))
-      const sparks = new THREE.Points(sparkGeo, new THREE.PointsMaterial({
-        color: 0xffe8ff, size: 0.1, transparent: true, opacity: 0.6, depthWrite: false,
-      }))
-      scene.add(sparks)
+      if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) {
+        // Mobile device style: fill the whole browser client area with the game canvas:
 
-      const composer = new EffectComposer(renderer)
-      composer.addPass(new RenderPass(scene, camera))
-      const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.55, 0.4, 0.85)
-      composer.addPass(bloom)
+        var meta = document.createElement('meta');
+        meta.name = 'viewport';
+        meta.content = 'width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes';
+        document.getElementsByTagName('head')[0].appendChild(meta);
+        document.querySelector("#unity-container").className = "unity-mobile";
+        canvas.className = "unity-mobile";
 
-      let orbit = true
-      document.querySelector('#btn-orbit').onclick = (e) => {
-        orbit = !orbit
-        e.target.textContent = orbit ? 'Pause orbit' : 'Resume orbit'
+        // To lower canvas resolution on mobile devices to gain some
+        // performance, uncomment the following line:
+        // config.devicePixelRatio = 1;
+
+
+      } else {
+        // Desktop style: Render the game canvas in a window that can be maximized to fullscreen:
+        canvas.style.width = "960px";
+        canvas.style.height = "600px";
       }
 
-      let dragging = false
-      let lx = 0, ly = 0
-      let yaw = 0.55, pitch = 0.28
-      const onDown = (x, y) => { dragging = true; lx = x; ly = y }
-      const onMove = (x, y) => {
-        if (!dragging) return
-        yaw -= (x - lx) * 0.005
-        pitch = Math.max(0.08, Math.min(0.55, pitch + (y - ly) * 0.003))
-        lx = x; ly = y
-        orbit = false
-        document.querySelector('#btn-orbit').textContent = 'Resume orbit'
-      }
-      canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); onDown(e.clientX, e.clientY) })
-      canvas.addEventListener('pointermove', (e) => onMove(e.clientX, e.clientY))
-      canvas.addEventListener('pointerup', () => { dragging = false })
+      document.querySelector("#unity-loading-bar").style.display = "block";
 
-      function resize() {
-        const w = innerWidth, h = innerHeight
-        renderer.setSize(w, h, false)
-        composer.setSize(w, h)
-        bloom.setSize(w, h)
-        camera.aspect = w / h
-        camera.updateProjectionMatrix()
-      }
-      addEventListener('resize', resize)
-      resize()
+      var script = document.createElement("script");
+      script.src = loaderUrl;
+      script.onload = () => {
+        createUnityInstance(canvas, config, (progress) => {
+          document.querySelector("#unity-progress-bar-full").style.width = 100 * progress + "%";
+              }).then((unityInstance) => {
+                document.querySelector("#unity-loading-bar").style.display = "none";
+                document.querySelector("#unity-fullscreen-button").onclick = () => {
+                  unityInstance.SetFullscreen(1);
+                };
 
-      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
-      const gl2 = !!renderer.getContext()
-      status.textContent = isIOS
-        ? (gl2 ? 'iPhone Safari: WebGL ok — if Unity build later fails, use gift link.' : 'WebGL unavailable — use gift link.')
-        : 'Drag to look · Bloom on · Interim cinematic until Unity WebGL lands'
+              }).catch((message) => {
+                alert(message);
+              });
+            };
 
-      const clock = new THREE.Clock()
-      function frame() {
-        const t = clock.getElapsedTime()
-        if (orbit) yaw = t * 0.12
-        const r = 16
-        camera.position.set(Math.cos(yaw) * r, 4.2 + Math.sin(pitch) * 6, Math.sin(yaw) * r)
-        camera.lookAt(0, 1.2, -2)
-        for (let i = 0; i < crystals.length; i++) {
-          crystals[i].rotation.y = t * 0.9
-          crystals[i].position.y = 0.85 + Math.sin(t * 2 + i) * 0.1
-        }
-        lantern.material.emissiveIntensity = 1.05 + Math.sin(t * 3) * 0.2
-        lampL.intensity = 2.1 + Math.sin(t * 3) * 0.35
-        sparks.rotation.y = t * 0.015
-        composer.render()
-        requestAnimationFrame(frame)
-      }
-      requestAnimationFrame(frame)
+      document.body.appendChild(script);
+
     </script>
   </body>
 </html>
