@@ -39,10 +39,13 @@ const roomInput = document.querySelector<HTMLInputElement>('#room-input')!
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75))
 renderer.shadowMap.enabled = true
+renderer.toneMapping = THREE.ACESFilmicToneMapping
+renderer.toneMappingExposure = 1.15
+renderer.outputColorSpace = THREE.SRGBColorSpace
 
 const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 120)
 const orbit = new OrbitCamera(camera, canvas)
-const { scene, crystals, labPoint, lanternPoint, rvDoor, markers } = buildWorld()
+const { scene, crystals, labPoint, lanternPoint, rvDoor, markers, tick: tickWorld } = buildWorld()
 
 let ali: PlayerAvatar
 let ella: PlayerAvatar
@@ -331,15 +334,11 @@ function frame() {
   const dt = Math.min(clock.getDelta(), 0.05)
   const t = clock.elapsedTime
 
-  for (const c of crystals) {
-    if (c.taken) continue
-    c.mesh.rotation.y = t * 1.4
-    c.mesh.position.y = 0.55 + Math.sin(t * 2 + c.mesh.position.x) * 0.12
-  }
-  markers.lab.position.y = 1.8 + Math.sin(t * 3) * 0.12
-  markers.lantern.position.y = 2.3 + Math.sin(t * 3 + 1) * 0.12
+  tickWorld(t)
+  markers.lab.position.y = 1.9 + Math.sin(t * 3) * 0.12
+  markers.lantern.position.y = 2.4 + Math.sin(t * 3 + 1) * 0.12
   markers.crystal.forEach((mk, i) => {
-    mk.position.y = 1.6 + Math.sin(t * 3 + i) * 0.12
+    mk.position.y = 1.7 + Math.sin(t * 3 + i) * 0.12
   })
 
   if (playing && ali && ella) {

@@ -1,9 +1,13 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap");
+
 :root {
-  --dusk: #1a1410;
-  --cream: #f4e8d4;
-  --ink: #1c120c;
-  --accent: #e8b84a;
-  --blue: #5ec8ff;
+  --dusk: #2a2450;
+  --cream: #fff6f0;
+  --ink: #2a1840;
+  --accent: #f0d24a;
+  --blue: #7ad8ff;
+  --pink: #ff8ec8;
+  --panel: rgba(42, 36, 80, 0.72);
 }
 
 * {
@@ -17,7 +21,7 @@ body {
   height: 100%;
   overflow: hidden;
   background: var(--dusk);
-  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  font-family: Nunito, "Trebuchet MS", sans-serif;
   color: var(--cream);
   user-select: none;
 }
@@ -51,9 +55,10 @@ body {
   left: 50%;
   transform: translateX(-50%);
   font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--accent);
+  text-shadow: 0 1px 8px rgba(42, 24, 64, 0.5);
 }
 
 #objective {
@@ -62,13 +67,15 @@ body {
   left: 50%;
   transform: translateX(-50%);
   max-width: min(92vw, 28rem);
-  padding: 0.7rem 1rem;
-  background: rgba(28, 18, 12, 0.78);
-  border: 1px solid rgba(232, 184, 74, 0.35);
-  border-radius: 0.75rem;
+  padding: 0.75rem 1.15rem;
+  background: var(--panel);
+  border: 2px solid rgba(255, 142, 200, 0.35);
+  border-radius: 1.25rem;
   text-align: center;
   font-size: 0.95rem;
   line-height: 1.35;
+  box-shadow: 0 8px 28px rgba(42, 24, 64, 0.35);
+  backdrop-filter: blur(8px);
 }
 
 #party {
@@ -81,12 +88,13 @@ body {
 }
 
 .char {
-  border: 1px solid rgba(244, 232, 212, 0.25);
-  background: rgba(28, 18, 12, 0.75);
+  border: 2px solid rgba(255, 246, 240, 0.28);
+  background: var(--panel);
   color: var(--cream);
   border-radius: 999px;
   padding: 0.45rem 0.9rem;
   font: inherit;
+  font-weight: 700;
   cursor: pointer;
   min-height: 44px;
 }
@@ -103,10 +111,11 @@ body {
   left: 1rem;
   max-width: 45vw;
   font-size: 0.75rem;
-  opacity: 0.85;
-  background: rgba(28, 18, 12, 0.55);
-  padding: 0.35rem 0.6rem;
-  border-radius: 0.5rem;
+  opacity: 0.9;
+  background: var(--panel);
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(122, 216, 255, 0.25);
 }
 
 #hint {
@@ -115,7 +124,7 @@ body {
   left: 50%;
   transform: translateX(-50%);
   font-size: 0.75rem;
-  opacity: 0.7;
+  opacity: 0.75;
   text-align: center;
   max-width: 90vw;
 }
@@ -134,8 +143,8 @@ body {
   width: 7.5rem;
   height: 7.5rem;
   border-radius: 50%;
-  background: rgba(28, 18, 12, 0.45);
-  border: 1px solid rgba(244, 232, 212, 0.2);
+  background: rgba(42, 36, 80, 0.5);
+  border: 2px solid rgba(255, 142, 200, 0.35);
 }
 
 #knob {
@@ -146,7 +155,8 @@ body {
   height: 2.75rem;
   margin: -1.375rem;
   border-radius: 50%;
-  background: rgba(232, 184, 74, 0.85);
+  background: rgba(240, 210, 74, 0.9);
+  box-shadow: 0 2px 12px rgba(240, 210, 74, 0.4);
 }
 
 #btn-switch {
@@ -158,11 +168,12 @@ body {
   height: 4.5rem;
   border-radius: 50%;
   border: none;
-  background: rgba(94, 200, 255, 0.9);
+  background: rgba(122, 216, 255, 0.95);
   color: var(--ink);
   font: inherit;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
+  box-shadow: 0 4px 16px rgba(122, 216, 255, 0.35);
 }
 
 .panel {
@@ -174,14 +185,15 @@ body {
   padding: 1.5rem;
   text-align: center;
   background:
-    radial-gradient(ellipse at 50% 20%, rgba(201, 166, 107, 0.35), transparent 55%),
-    linear-gradient(180deg, #2a1c14 0%, #120c08 100%);
+    radial-gradient(ellipse at 50% 15%, rgba(255, 142, 200, 0.35), transparent 50%),
+    radial-gradient(ellipse at 80% 70%, rgba(122, 216, 255, 0.22), transparent 45%),
+    linear-gradient(180deg, #4a3a88 0%, #2a2450 45%, #1a1438 100%);
   z-index: 5;
 }
 
 .eyebrow {
   margin: 0;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   font-size: 0.72rem;
   color: var(--accent);
@@ -193,11 +205,15 @@ h1 {
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.05;
+  background: linear-gradient(135deg, #fff6f0 30%, #ff8ec8 70%, #7ad8ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .sub {
   margin: 0;
-  opacity: 0.85;
+  opacity: 0.9;
   max-width: 22rem;
   justify-self: center;
 }
@@ -212,7 +228,7 @@ h1 {
 .tiny {
   margin: 0.25rem 0 0;
   font-size: 0.75rem;
-  opacity: 0.65;
+  opacity: 0.7;
   word-break: break-all;
 }
 
@@ -231,8 +247,8 @@ h1 {
 }
 
 #room-input {
-  border: 1px solid rgba(244, 232, 212, 0.3);
-  background: rgba(0, 0, 0, 0.35);
+  border: 2px solid rgba(255, 142, 200, 0.35);
+  background: rgba(26, 20, 56, 0.55);
   color: var(--cream);
   border-radius: 999px;
   padding: 0.75rem 1rem;
@@ -253,17 +269,20 @@ h1 {
   background: var(--accent);
   color: var(--ink);
   font: inherit;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
   min-height: 48px;
+  box-shadow: 0 4px 18px rgba(240, 210, 74, 0.35);
 }
 
 #btn-host {
   background: var(--blue);
+  box-shadow: 0 4px 18px rgba(122, 216, 255, 0.35);
 }
 
 #btn-join {
-  background: rgba(244, 232, 212, 0.9);
+  background: rgba(255, 246, 240, 0.92);
+  box-shadow: none;
 }
 
 @media (min-width: 900px) {
